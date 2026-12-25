@@ -46,3 +46,6 @@
 - `rod` — Мотор, газуют на месте: jlstaples, CC0, [страница](https://freesound.org/people/jlstaples/sounds/535073/)
 - `misfire` — Volvo 240 на холостых: j_soundeffects, CC BY 4.0, [страница](https://freesound.org/people/j_soundeffects/sounds/843896/)
 - `good` — Volvo 240, холостой ход: j_soundeffects, CC BY 4.0, [страница](https://freesound.org/people/j_soundeffects/sounds/843896/)
+
+## Голоса
+Файлы `v_*.mp3` — синтез речи Silero v5_cis_base (MIT), тексты выдуманы.
