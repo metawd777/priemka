@@ -6917,7 +6917,9 @@ function validState(s) { return !!s && typeof s === 'object' && s.v >= 1 && s.ca
 function migrate(s) { const f = freshState(); const r = { ...f, ...s, set: { ...f.set, ...(s.set || {}) } }; r.v = STATE_V; return r; }
 
 /* ---------- Хранилище ---------- */
-const BUILD = '26.12-0212';
+const BUILD = '26.12-0240';
+/* Сколько пройдено: бедный прогресс никогда не стирает богатый без копии */
+const wealth = s => (validState(s) ? Object.keys(s.lessons).length + Object.keys(s.cards).length + Object.keys(s.cases || {}).length : 0);
 const Store = {
   ok: false, broken: false, _db: null, _t: null,
   open() {
@@ -6940,21 +6942,23 @@ const Store = {
     const mir = this.mirror();
     const had = (() => { try { return localStorage.getItem('priemka.had') === '1'; } catch { return false; } })();
     const cand = [main, mir].filter(validState).sort((a, b) => (b.saved || 0) - (a.saved || 0));
-    if (cand.length) { this.ok = true; await this.keep(cand[0]); return { state: migrate(cand[0]), first: false, note: cand[0] === main ? '' : 'Восстановлено из запасной копии' }; }
+    if (cand.length) { this.ok = true; await this.keep(cand[0]); await this.seek(cand[0]); return { state: migrate(cand[0]), first: false, note: cand[0] === main ? '' : 'Восстановлено из запасной копии' }; }
     if (!err) { try { const snap = [await this.get('snap'), await this.get('pre')].filter(validState).sort((a, b) => (b.saved || 0) - (a.saved || 0))[0]; if (validState(snap)) { this.ok = true; return { state: migrate(snap), first: false, note: 'Восстановлено из прошлой копии' }; } } catch (e) { err = e; } }
     if (err && !had && err.name === 'SecurityError') { this.ok = true; this.memory = true; return { state: freshState(), first: true, note: '' }; }
     if (err || had || main !== undefined) { this.broken = true; throw err || new Error('Прогресс был, но не прочитался'); }
     this.ok = true; return { state: freshState(), first: true, note: '' };
   },
   /* Новая сборка впервые открыла старый прогресс: откладываем его нетронутым, пока ничего не записали */
-  async keep(s) { if (s.build === BUILD) return; try { await this.put('pre', s); } catch (e) { console.error('keep', e); } },
+  async keep(s) { if (s.build === BUILD) return; try { if (wealth(await this.get('pre')) > wealth(s)) return; await this.put('pre', s); } catch (e) { console.error('keep', e); } },
+  /* Уцелевшая копия богаче того, что открылось, и человек от неё не отказывался */
+  async seek(s) { try { const l = (await Promise.all(['best', 'pre', 'snap'].map(k => this.get(k)))).concat(this.mirror(), await this.get('state')).filter(c => validState(c) && wealth(c) > wealth(s) && (c.saved || 0) > ((s.set || {}).nocopy || 0)).sort((a, b) => wealth(b) - wealth(a)); this.lost = l[0] ? migrate(l[0]) : null; } catch (e) { console.error('seek', e); } },
   async save(s) {
     if (!this.ok || this.broken || !validState(s)) return false;
     if (this.memory) return true;
     s.saved = Date.now(); s.build = BUILD; const j = JSON.stringify(s);
     try { localStorage.setItem('priemka.mirror', j); localStorage.setItem('priemka.had', '1'); } catch { /* место кончилось — остаётся основная база */ }
     try {
-      const k = dayKey(); if (this._snapDay !== k) { const old = await this.get('state'); if (validState(old) && dayKey(old.saved) !== k) await this.put('snap', old); this._snapDay = k; }
+      const k = dayKey(), old = await this.get('state'); if (wealth(old) > wealth(s) && wealth(old) > wealth(await this.get('best'))) await this.put('best', old); if (this._snapDay !== k) { if (validState(old) && dayKey(old.saved) !== k && wealth(old) >= wealth(await this.get('snap'))) await this.put('snap', old); this._snapDay = k; }
       await this.put('state', JSON.parse(j)); return true;
     } catch (e) { console.error('save', e); return false; }
   },
@@ -7112,7 +7116,7 @@ function vGarage() {
   <section class="card" style="display:grid;gap:16px"><h2>Достижения</h2><div class="ach">${ACH.map(a => { const [x, y] = a.p(S); return `<button class="${S.ach[a.id] ? 'got' : ''}" data-act="ach" data-v="${a.id}"><i>${ico(a.ico)}</i>${a.n}<small>${S.ach[a.id] ? 'есть' : Math.min(x, y) + '/' + y}</small></button>`; }).join('')}</div></section>
   <section class="card list" style="padding-block:6px"><div class="row"><span>Тема</span><div class="seg" style="width:216px">${[['auto', 'Авто'], ['light', 'День'], ['dark', 'Ночь']].map(([k, n]) => `<button class="${S.set.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${n}</button>`).join('')}</div></div>
   <button class="row" data-act="level">${ico('flag')}<span>${RO().n}<small>Цель, уровень и тест</small></span><b>${lvn(myLv())}</b></button><button class="row" data-act="sound">${ico('sound')}<span>Звук</span><b>${S.set.sound ? 'включён' : 'выключен'}</b></button><button class="row" data-act="remind">${ico('bell')}<span>Напоминание каждый день<small>Событие в Календаре iPhone</small></span>${ico('next', 'nx')}</button><button class="row" data-act="export">${ico('save')}<span>Сохранить копию<small>${S.set.exp ? 'Последняя: ' + new Date(S.set.exp).toLocaleDateString('ru') : 'Копии ещё нет'}</small></span>${ico('next', 'nx')}</button><button class="row" data-act="import">${ico('up')}<span>Загрузить копию</span>${ico('next', 'nx')}</button><button class="row" data-act="move">${ico('next')}<span>Перенести прогресс<small>Кодом: из Safari на значок или на другой телефон</small></span>${ico('next', 'nx')}</button></section>
-  <p class="mut xs" style="text-align:center">Версия 26.12-0212. ${Store.memory ? 'Это предпросмотр: прогресс не сохраняется.' : `Данные хранятся только на этом телефоне, ${isApp() ? 'у значка на экране «Домой»' : 'в этом браузере'}.`}</p>`;
+  <p class="mut xs" style="text-align:center">Версия 26.12-0240. ${Store.memory ? 'Это предпросмотр: прогресс не сохраняется.' : `Данные хранятся только на этом телефоне, ${isApp() ? 'у значка на экране «Домой»' : 'в этом браузере'}.`}</p>`;
 }
 const TERMS = CARDS.filter(c => c.term).sort((a, b) => a.term.localeCompare(b.term, 'ru'));
 function dictList() { const q = dictQ.trim().toLowerCase(); const l = TERMS.filter(c => !q || (c.term + ' ' + c.a + ' ' + (c.say || '') + ' ' + c.q).toLowerCase().includes(q)); return l.length ? l.map(c => `<button class="row" data-act="term" data-v="${c.id}"><span><b>${c.term}</b><small>${c.a}</small></span>${ico('next', 'nx')}</button>`).join('') : '<p class="mut" style="padding:20px 0">Такого слова пока нет. Попробуйте короче.</p>'; }
@@ -7297,9 +7301,9 @@ const ACT = {
   remind: () => sheet(`<h2>Во сколько напоминать?</h2><p>Создам ежедневное событие. Откройте файл и нажмите «Добавить» в Календаре.</p><input class="inp num" type="time" id="rt" value="20:00" aria-label="Время"><button class="btn" data-act="ics">Создать событие</button>`), ics: () => { const [h, m] = $('#rt').value.split(':').map(Number); unsheet(); giveFile('priemka.ics', ics(h || 0, m || 0), 'text/calendar'); },
   export: async () => { const ok = await giveFile(`priemka-${dayKey()}.json`, JSON.stringify({ app: 'priemka', at: Date.now(), state: S }), 'application/json'); if (ok) { S.set.exp = Date.now(); persist(); render(true); } },
   import: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const n = parseBackup(await i.files[0].text()); askSwap(n); } catch (e) { toast(e.message, 'x'); } }; i.click(); },
-  doimport: () => { S = ACT._in; Store.ok = true; Store.broken = false; persist(); hush(); P = null; $('#over').innerHTML = ''; $('#over').classList.remove('on'); theme(); setRoute(); render(); toast('Прогресс восстановлен'); if (!S.set.role) askRole(); },
+  doimport: () => { S = ACT._in; S.set.nocopy = Date.now(); Store.ok = true; Store.broken = false; persist(); hush(); P = null; $('#over').innerHTML = ''; $('#over').classList.remove('on'); theme(); setRoute(); render(); toast('Прогресс восстановлен'); if (!S.set.role) askRole(); },
   hello: () => { S.set.name = $('#nm').value.trim().slice(0, 24); S.fresh = 1; persist(); askRole(); }, reload: () => location.reload(),
-  fresh: () => { sheet('<h2>Точно начать с нуля?</h2><p>Старый прогресс прочитать не удалось. Новый запишется поверх него.</p><button class="btn gh" data-act="dofresh">Начать с нуля</button><button class="btn" data-act="closesheet">Отмена</button>'); }, dofresh: () => { S = freshState(); setRoute(); Store.ok = true; Store.broken = false; persist(); $('#over').innerHTML = ''; hello(); },
+  fresh: () => { sheet('<h2>Точно начать с нуля?</h2><p>Старый прогресс прочитать не удалось. Новый запишется поверх него.</p><button class="btn gh" data-act="dofresh">Начать с нуля</button><button class="btn" data-act="closesheet">Отмена</button>'); }, dofresh: () => { S = freshState(); S.set.nocopy = Date.now(); setRoute(); Store.ok = true; Store.broken = false; persist(); $('#over').innerHTML = ''; hello(); },
 };
 document.addEventListener('click', ev => { const el = ev.target.closest('[data-act]'); if (!el || el.disabled) return; const f = ACT[el.dataset.act]; if (f) f(el.dataset.v, el, ev); });
 /* Без масштаба: iPhone в браузере не слушает user-scalable, поэтому гасим сам жест двумя пальцами */
@@ -7313,8 +7317,8 @@ function hello() { $('#over').classList.add('on'); $('#over').innerHTML = `<div 
 let lastDay;
 function wake() { if (document.hidden || !S || P) return; const k = dayKey(); if (k !== lastDay) { const r = rollStreak(S); if (r.used) toast(`Серию спас${r.used > 1 ? 'ли выходные' : ' выходной'}. Осталось: ${S.freezes}`, 'off'); else if (r.lost) toast('Серия прервалась. Знания остались — продолжаем', 'fire'); lastDay = k; persist(); } if (!$('.sheet')) render(true); }
 (async function boot() {
-  try { const r = await Store.load(); S = r.state; setRoute(); theme(); render(); if (r.note) toast(r.note, 'save'); if (r.first) hello(); else if (!S.set.role) { S.set.lv = 0; askRole(); } else if (!S.set.lv) askStart(); else wake(); lastDay = dayKey(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
-  catch (e) { console.error(e); S = freshState(); setRoute(); theme(); $('#over').classList.add('on'); $('#over').innerHTML = `<div class="pl" style="grid-template-rows:1fr auto"><div class="pb"><div class="fin"><h2>Не удалось прочитать прогресс</h2><p>Я ничего не трогал. Чаще всего помогает закрыть приложение и открыть снова.</p></div></div><footer class="pf" style="display:grid;gap:12px"><button class="btn" data-act="reload">Открыть ещё раз</button><button class="btn gh" data-act="import">Загрузить копию</button><button class="btn gh" data-act="fresh">Начать с нуля</button></footer></div>`; }
+  try { const r = await Store.load(); S = r.state; setRoute(); theme(); render(); if (r.note) toast(r.note, 'save'); if (r.first) hello(); else if (!S.set.role) { S.set.lv = 0; askRole(); } else if (!S.set.lv) askStart(); else wake(); if (Store.lost) offerCopy(Store.lost); lastDay = dayKey(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+  catch (e) { console.error(e); Store.broken = true; /* иначе пустой прогресс запишется поверх настоящего */ S = freshState(); setRoute(); theme(); $('#over').classList.add('on'); $('#over').innerHTML = `<div class="pl" style="grid-template-rows:1fr auto"><div class="pb"><div class="fin"><h2>Не удалось прочитать прогресс</h2><p>Я ничего не трогал. Чаще всего помогает закрыть приложение и открыть снова.</p></div></div><footer class="pf" style="display:grid;gap:12px"><button class="btn" data-act="reload">Открыть ещё раз</button><button class="btn gh" data-act="import">Загрузить копию</button><button class="btn gh" data-act="fresh">Начать с нуля</button></footer></div>`; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S) Store.save(S); } else wake(); }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => S && theme());
   /* Кэш оболочки общий на весь домен, его может стереть соседнее приложение — просим сервис-воркер проверить */
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active && r.active.postMessage('heal')).catch(() => {});
@@ -7502,4 +7506,7 @@ function askSwap(n) { ACT._in = n; if (!Object.keys(S.lessons).length && !Object
 const needCopy = () => !Store.memory && Object.keys(S.lessons).length >= 3 && Date.now() - Math.max(S.set.exp || 0, S.set.cpy || 0, S.created || 0) > 7 * 864e5;
 const copyCard = () => (needCopy() ? `<section class="card" style="display:grid;gap:12px"><h3>Сохрани копию прогресса</h3><p class="mut sm">Он хранится только на этом телефоне. С копией его можно вернуть после сбоя или на новом телефоне.</p><button class="btn gh" data-act="export">${ico('save')}Сохранить копию</button></section>` : '');
 Object.assign(ACT, { move: askMove, askback: askBack, mback: async () => { try { askSwap(await readCode($('#mb').value)); } catch (e) { toast(e.message, 'x'); } }, mcopy: async () => { let ok = true; try { await navigator.clipboard.writeText(ACT._code); } catch { const t = $('#mc'); t.focus(); t.setSelectionRange(0, t.value.length); ok = document.execCommand('copy'); } if (ok) { S.set.cpy = Date.now(); persist(); } toast(ok ? 'Код скопирован' : 'Не вышло. Выдели код и скопируй сам', ok ? 'check' : 'x'); } });
+/* Нашлась копия, где пройдено больше, чем сейчас */
+function offerCopy(c) { ACT._in = c; sheet(`<h2>Нашлась копия прогресса</h2><p>В ней ${lessonsN(c)} и ${Object.keys(c.cards).length} карточек, от ${new Date(c.saved).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Сейчас открыто меньше: ${lessonsN(S)}.</p><button class="btn" data-act="doimport">Вернуть копию</button><button class="btn gh" data-act="nocopy">Оставить как сейчас</button>`); }
+ACT.nocopy = () => { S.set.nocopy = Date.now(); persist(); unsheet(); };
 </script></body></html>
