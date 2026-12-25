@@ -88,6 +88,7 @@ p{text-wrap:pretty}.mut{color:var(--mut)}.sm{font-size:15px}.xs{font-size:13px}.
 .doc{display:grid;gap:8px;padding:12px;border-radius:22px;background:var(--card2);box-shadow:inset 0 0 0 1.500px var(--line)}.doc .dh{padding:4px 4px 2px;font-size:15px;color:var(--mut)}.doc .opt{flex-wrap:wrap;justify-content:space-between;min-height:50px;font-size:16px;text-align:left;gap:2px 12px}.doc .opt>span{flex:1 1 55%}.doc .opt>b{white-space:nowrap;font-size:15px}.doc small,.lrow small{flex:1 1 100%;font-size:14px;line-height:1.35;color:var(--mut);font-weight:500}.doc .need{box-shadow:inset 0 0 0 2.500px var(--info);background:var(--infob)}.doc .need small{color:var(--info)}.doc .good small{color:var(--ok)}.doc .dim{opacity:.62}
 .doc.call{padding:0;background:none;box-shadow:none}.doc.call .bub{font-size:16px;padding:11px 15px;justify-self:start;max-width:88%;animation:none}.doc.call .bub.me{justify-self:end}.doc.call .opt{justify-self:end;width:88%;border-radius:20px 20px 7px 20px}.ln{transition:outline-color .2s;outline:3px solid transparent;outline-offset:2px}.ln.now{outline-color:var(--accd)}
 .lits{display:grid;gap:10px}.lrow{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;padding:12px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1.500px var(--line)}.lrow>img{width:68px;height:56px;object-fit:cover;border-radius:12px}.lrow>p{font-size:15.500px;line-height:1.3}.lrow>p:first-child,.lrow .ltr,.lrow small{grid-column:1/-1}.ltr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lt{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:var(--card2);color:var(--ink);font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1.500px var(--line)}.lt i{width:13px;height:13px;border-radius:50%;flex:none}.l0 i{background:#D9342B}.l1 i{background:#E0A100}.l2 i{background:#1C9A5F}.lt.on{box-shadow:inset 0 0 0 2.500px var(--ink)}.l0.on{background:var(--badb)}.l1.on{background:color-mix(in srgb,var(--acc) 26%,var(--card))}.l2.on{background:var(--okb)}.lrow.good{box-shadow:inset 0 0 0 2.500px var(--ok)}.lrow.miss{box-shadow:inset 0 0 0 2.500px var(--bad)}
+.jl{display:grid;gap:14px}.jl p{font-size:16px;line-height:1.4;color:var(--mut)}.jl a{display:inline-block;margin-top:2px}
 </style></head><body><div id="app"></div><div id="over"></div><label class="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label><script>(function(global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ?  factory(exports) :
   typeof define === 'function' && define.amd ? define(['exports'], factory) :
@@ -6465,6 +6466,61 @@ UNITS.find(u => u.id === 'u8').lessons.push(
   L.l20.ex[4] = { t: 'c', q: 'Работы приняты, клиент достаёт карту. Что спросить до оплаты?', a: ['«На все ваши вопросы мы ответили?»', '«Отзыв сейчас напишете или вечером?»', '«Чек вам нужен или обойдёмся?»', '«В другой раз наличными сможете?»'], why: 'Недовольство, сказанное у стойки, ещё можно исправить. Унесённое домой превращается в отзыв.', s: 'ase', card: 'd12' };
   L.l55.ex[5] = { t: 'c', q: 'Ремонт сделан, но от замены сайлентблока клиент отказался. Что сказать на выдаче?', a: ['Что осталось, чем грозит и когда вернуться', 'Ничего: он сам отказался, это его дело', 'Что без этой работы гарантия пропадает вся', 'Что сделали эту работу за него бесплатно'], why: 'О несделанном напоминают спокойно и записывают. Тогда стук через месяц не станет вашей виной.', s: 'imi', card: 'r2' };
 }
+/* Собеседование: отдельно от маршрута, в уровень, разряд и ежедневный план не идёт. Основа — content/JOB.md */
+Object.assign(SRC, {
+  tk67: ['Трудовой кодекс, ст. 67', 'https://www.zakonrf.info/tk/67/'], tk70: ['Трудовой кодекс, ст. 70', 'https://www.zakonrf.info/tk/70/'], tk135: ['Трудовой кодекс, ст. 135', 'https://www.zakonrf.info/tk/135/'],
+  tk192: ['Трудовой кодекс, ст. 192', 'https://www.zakonrf.info/tk/192/'], tk241: ['Трудовой кодекс, ст. 241', 'https://www.zakonrf.info/tk/241/'],
+});
+const JOB = [
+  { id: 'j1', look: 'boss', name: 'Сергей Иванович', car: 'Руководитель сервиса, расспрашивает тебя', title: 'Вопросы о тебе', d: 'Шесть вопросов руководителя', m3: 'Честность', steps: [
+    { say: 'Почему вы хотите работать приёмщиком?', r: [
+      ['Люблю разбираться в машинах и объяснять просто. Учусь каждый день, могу показать.', [2, 2, 1], 'Есть причина и чем её подтвердить. Скажи своё: заученное слышно сразу.'],
+      ['Мне всё равно кем, лишь бы платили вовремя.', [-2, 0, 0], 'Честно, но руководитель услышал: уйдёт при первой возможности.'],
+      ['Я лучший, вы таких приёмщиков ещё не видели.', [-1, -1, -1], 'Громко и без единого примера.']] },
+    { say: 'Опыта у вас немного. Почему мы должны взять вас?', r: [
+      ['Да, опыта мало. Дайте любую карту осмотра, и я покажу, как объясню её клиенту.', [2, 2, 2], 'Признал слабое место и сразу предложил проверить дело.'],
+      ['Опыт есть, просто подтвердить его нечем.', [-2, -1, -2], 'Если это неправда, она вскроется в первый же день.'],
+      ['Ну, не знаю. Это вам решать.', [-1, -2, 0], 'Решать им, но помочь с решением можешь только ты.']] },
+    { say: 'Как думаете, почему люди опаздывают на работу?', r: [
+      ['Не закладывают время на дорогу. Я выхожу с запасом, а если задержусь — звоню.', [2, 2, 1], 'Вопрос про других, а узнать хотят о тебе. Ты ответил на оба.'],
+      ['Потому что начальство плохо относится.', [-2, -1, 0], 'Руководитель примерил это на себя.'],
+      ['Все опаздывают, это нормально.', [-2, 0, 0], 'Считай, сказал: и я буду.']] },
+    { say: 'Клиент кричит, что вы сломали ему машину. Что сделаете?', r: [
+      ['Выслушаю, подниму заказ-наряд и осмотрю машину вместе с ним. Вину решим по фактам.', [2, 2, 1], 'Спокойно и по шагам. Именно это и проверяют.'],
+      ['Сразу извинюсь и верну деньги.', [0, -1, -1], 'Деньги не твои, а причина ещё не известна.'],
+      ['Позову охрану, пусть успокаивают.', [-2, -1, 0], 'Злой клиент — обычная часть этой работы.']] },
+    { say: 'Механик говорит: под замену рейку. Клиент спрашивает, почему. Ваши действия?', r: [
+      ['Попрошу механика показать люфт, сделаю фото и объясню клиенту простыми словами.', [2, 2, 2], 'Доказательство, потом перевод на понятный язык.'],
+      ['Скажу, что мастеру виднее.', [-1, -2, 0], 'Тогда клиенту незачем приёмщик.'],
+      ['Придумаю причину посерьёзнее, чтобы согласился.', [-1, -1, -2], 'Обман всплывёт, и отвечать будет сервис.']] },
+    { say: 'А какие у вас вопросы ко мне?', r: [
+      ['Из чего складывается зарплата и кто меня учит в первые дни?', [2, 2, 1], 'Так спрашивает тот, кто собирается остаться. Весь список — в памятке.'],
+      ['Вопросов нет, мне всё понятно.', [-1, -2, 0], 'Условия узнаешь уже на работе, и они могут не понравиться.'],
+      ['Когда можно будет уйти в отпуск?', [-1, 0, 0], 'Спросить можно, но не первым вопросом.']] },
+  ] },
+  { id: 'j2', look: 'boss', name: 'Сергей Иванович', car: 'Играет клиента, который спорит', title: 'Сценка с картой', d: 'Руководитель играет клиента и давит', note: '<b>Тебе дали карту</b>Тормозной шланг: трещина. Передние колодки: 3 мм. Остальное в норме.', steps: [
+    { say: 'Ну, что вы там насчитали?', r: [
+      ['Проверили всё. Опасно одно: трещина в тормозном шланге, вот фото.', [2, 2, 1], 'Сначала главное и доказательство, а не сумма.'],
+      ['Там тысяч на двадцать набралось.', [-2, -1, 0], 'Клиент услышал цену, но не понял, за что.'],
+      ['Подпишите вот тут, и начнём.', [-1, -2, -2], 'Подпись до объяснения — это не согласие.']] },
+    { say: 'Да он ещё походит! Давно так езжу, и ничего.', r: [
+      ['Понимаю. Но если шланг лопнет, тормоза могут отказать. Решать вам, а отказ мы запишем.', [2, 2, 2], 'Назвал риск, не пугал и оставил выбор.'],
+      ['Ну ждите аварии, я предупредил.', [-2, 0, 0], 'Угроза вместо объяснения.'],
+      ['Может, и походит ещё немного.', [1, -2, -2], 'Ты согласился с опасным. Спросят потом с тебя.']] },
+    { say: 'Дорого! Напротив, в гараже, вдвое дешевле.', r: [
+      ['Возможно. Давайте сверим, что входит: деталь, работа, гарантия.', [2, 2, 1], 'Не споришь, а сравниваешь одинаковое с одинаковым.'],
+      ['Вот и поезжайте в гараж.', [-2, -1, 0], 'Сценка окончена, и работа тоже.'],
+      ['Хорошо, уступлю половину.', [0, -2, -1], 'Скидка без причины говорит: цена была завышена.']] },
+    { say: 'А колодки зачем? Вам лишь бы продать!', r: [
+      ['Осталось три миллиметра, у новых около десяти. Не сегодня, но срок назначим.', [2, 2, 1], 'Замер и срок. Когда сам предлагаешь подождать, тебе верят.'],
+      ['У нас план по продажам, войдите в положение.', [-2, -1, 0], 'План сервиса — не причина для клиента.'],
+      ['Без колодок шланг менять не будем.', [-2, -1, -2], 'Это навязанная работа: закон такое запрещает.']] },
+    { say: 'Ладно, шланг делайте. Только без сюрпризов в счёте!', r: [
+      ['Меняем шланг, цена и срок в наряде. Найдём другое — сначала позвоню.', [2, 2, 2], 'Подвёл итог и пообещал то, что зависит от тебя.'],
+      ['Не будет сюрпризов, честное слово.', [0, -1, 0], 'Приятно, но клиент так и не услышал ни цены, ни срока.'],
+      ['Если что найдём, сделаем сразу и добавим.', [-1, 0, -2], 'Платные работы без согласия клиента делать нельзя.']] },
+  ] },
+];
 
 /* Роли. Одна и та же база, но свой маршрут: приёмщику — жалоба, срочность, передача мастеру и закон;
    водителю — своя машина и права в сервисе; механику — причины, проверки и цифры.
@@ -6687,7 +6743,7 @@ const PHOTO = {
 const REC = {"squeal": ["Дизельный фургон, холодный пуск", "Mullumbimby", "CC0", "https://freesound.org/people/Mullumbimby/sounds/622829/", 7, "Визг ремня назвал автор"], "hum": ["В салоне, на ходу", "watercool", "CC0", "https://freesound.org/people/watercool/sounds/410235/", 8, "Подшипник назван в метках записи, разборкой не подтверждён"], "squeak": ["Машина подъезжает и тормозит", "Jupo_22", "CC0", "https://freesound.org/people/Jupo_22/sounds/839068/", 5, "Писк тормозов назвал автор"], "rod": ["Мотор, газуют на месте", "jlstaples", "CC0", "https://freesound.org/people/jlstaples/sounds/535073/", 9, "Стук шатуна назвал автор"], "misfire": ["Volvo 240 на холостых", "j_soundeffects", "CC BY 4.0", "https://freesound.org/people/j_soundeffects/sounds/843896/", 9, "Причину нашёл владелец: подсос воздуха"], "good": ["Volvo 240, холостой ход", "j_soundeffects", "CC BY 4.0", "https://freesound.org/people/j_soundeffects/sounds/843896/", 8, "Та же машина, когда мотор прогрелся"]};
 
 /* Озвученные реплики: [секунд, начало каждой фразы]. Голос синтезирован: Silero v5_cis_base, MIT. Делает scripts/make_voice.py */
-const VOICE = {"bad": [15.9, [0.15, 2.68, 3.88, 6.69, 9.43, 11.62, 13.45]], "good_call": [32.3, [0.15, 5.95, 7.27, 14.12, 18.58, 24.26, 26.05]], "check": [5.2, [0.15]], "back": [7.1, [0.15]], "silent": [3.2, [0.15]], "n1": [4.8, [0.15]], "n2": [6.3, [0.15]], "n3": [4.5, [0.15]], "n4": [6.0, [0.15]], "n5": [4.8, [0.15]], "n6": [4.0, [0.15]], "n7": [5.0, [0.15]], "n8": [7.9, [0.15]], "n9": [5.9, [0.15]], "n10": [5.1, [0.15]], "n11": [5.0, [0.15]]};
+const VOICE = {"bad": [15.9, [0.15, 2.68, 3.88, 6.69, 9.43, 11.62, 13.45]], "good_call": [32.3, [0.15, 5.95, 7.27, 14.12, 18.58, 24.26, 26.05]], "check": [5.2, [0.15]], "back": [7.1, [0.15]], "silent": [3.2, [0.15]], "n1": [4.8, [0.15]], "n2": [6.3, [0.15]], "n3": [4.5, [0.15]], "n4": [6.0, [0.15]], "n5": [4.8, [0.15]], "n6": [4.0, [0.15]], "n7": [5.0, [0.15]], "n8": [7.9, [0.15]], "n9": [5.9, [0.15]], "n10": [5.1, [0.15]], "n11": [5.0, [0.15]], "j1_1": [2.6, [0.15]], "j1_2": [4.0, [0.15]], "j1_3": [3.6, [0.15]], "j1_4": [4.7, [0.15]], "j1_5": [7.3, [0.15]], "j1_6": [2.3, [0.15]], "j2_1": [2.0, [0.15]], "j2_2": [3.6, [0.15]], "j2_3": [3.4, [0.15]], "j2_4": [3.4, [0.15]], "j2_5": [4.6, [0.15]]};
 
 /* Ролики YouTube: [id, что в ролике, автор, с какой секунды, вертикальный?]. Не скачиваем, показываем плеером YouTube по нажатию.
    Отобраны 25.12.2026: встраивание разрешено, причина названа в самом ролике или его заголовке */
@@ -6790,7 +6846,7 @@ const ZONES = { car: Object.fromEntries(Object.entries(PARTS).map(([k, p]) => [k
   susp: { ball: { c: [[110, 170]], n: 'Шаровая опора' }, arm: { c: [[190, 168]], n: 'Рычаг' }, spring: { c: [[142, 76]], n: 'Пружина' }, damper: { c: [[148, 42], [126, 104]], n: 'Амортизатор' }, knuckle: { c: [[100, 126]], n: 'Поворотный кулак' } },
   brake: { pad: { c: [[190, 100], [184, 72], [184, 128]], n: 'Колодка' }, disc: { c: [[100, 100], [130, 40], [130, 160], [70, 100]], n: 'Диск' }, caliper: { c: [[230, 100], [222, 60], [222, 140]], n: 'Суппорт' }, hose: { c: [[268, 40]], n: 'Шланг' } } };
 /* Лица клиентов: настроение 0 злой … 3 довольный */
-const LOOK = { c1: ['#F1C9A5', '#6B3F22', 'long'], c2: ['#E8B48C', '#2B2B2E', 'short'], c3: ['#F3CFB0', '#8A5A2B', 'cap'], c4: ['#EFC09A', '#B8502E', 'bob'], c5: ['#DDA77B', '#1F1A17', 'short'], c6: ['#F2D3BC', '#C9CDD2', 'bun'], c7: ['#E8B48C', '#3A2A1E', 'short'], c8: ['#F1C9A5', '#1F1A17', 'bob'], c9: ['#EBBE98', '#2B2B2E', 'cap'], c10: ['#EFC7A8', '#B9BEC4', 'short'] };
+const LOOK = { c1: ['#F1C9A5', '#6B3F22', 'long'], c2: ['#E8B48C', '#2B2B2E', 'short'], c3: ['#F3CFB0', '#8A5A2B', 'cap'], c4: ['#EFC09A', '#B8502E', 'bob'], c5: ['#DDA77B', '#1F1A17', 'short'], c6: ['#F2D3BC', '#C9CDD2', 'bun'], c7: ['#E8B48C', '#3A2A1E', 'short'], c8: ['#F1C9A5', '#1F1A17', 'bob'], c9: ['#EBBE98', '#2B2B2E', 'cap'], c10: ['#EFC7A8', '#B9BEC4', 'short'], boss: ['#E3B08A', '#6E5A4A', 'short'] };
 function face(id, m = 2) {
   const [sk, hr, st] = LOOK[id] || LOOK.c2; const mouth = ['M38 66q12-9 24 0', 'M39 64h22', 'M39 62q11 6 22 0', 'M36 60q14 15 28 0'][m]; const br = [['M31 38l13 5', 'M69 38l-13 5'], ['M31 40h12', 'M57 40h12'], ['M31 39q6-3 12 0', 'M57 39q6-3 12 0'], ['M31 37q6-4 12 0', 'M57 37q6-4 12 0']][m];
   const hair = { long: `<path fill="${hr}" d="M20 50q-2-36 30-36t30 36v34H68V46q-20 0-28-12-6 10-14 12v38H20z"/>`, short: `<path fill="${hr}" d="M23 46q-2-32 27-32t27 32l-5-9q-20 2-30-7-6 7-15 9z"/>`, cap: `<path fill="#2F6FDE" d="M22 38q2-25 28-25t28 25z"/><path fill="#1D4FA8" d="M20 36h46q14 0 20 6H20z"/>`, bob: `<path fill="${hr}" d="M19 62q-4-48 31-48t31 48q-8 6-13 2V42q-22 2-32-10-2 10-6 12v20q-6 3-11-2z"/>`, bun: `<circle cx="50" cy="12" r="10" fill="${hr}"/><path fill="${hr}" d="M22 46q0-30 28-30t28 30q-10-14-28-14T22 46z"/>` }[st];
@@ -7010,11 +7066,11 @@ function vGarage() {
   <section class="card" style="display:grid;gap:16px"><h2>Достижения</h2><div class="ach">${ACH.map(a => { const [x, y] = a.p(S); return `<button class="${S.ach[a.id] ? 'got' : ''}" data-act="ach" data-v="${a.id}"><i>${ico(a.ico)}</i>${a.n}<small>${S.ach[a.id] ? 'есть' : Math.min(x, y) + '/' + y}</small></button>`; }).join('')}</div></section>
   <section class="card list" style="padding-block:6px"><div class="row"><span>Тема</span><div class="seg" style="width:216px">${[['auto', 'Авто'], ['light', 'День'], ['dark', 'Ночь']].map(([k, n]) => `<button class="${S.set.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${n}</button>`).join('')}</div></div>
   <button class="row" data-act="level">${ico('flag')}<span>${RO().n}<small>Роль, уровень и тест</small></span><b>${lvn(myLv())}</b></button><button class="row" data-act="sound">${ico('sound')}<span>Звук</span><b>${S.set.sound ? 'включён' : 'выключен'}</b></button><button class="row" data-act="remind">${ico('bell')}<span>Напоминание каждый день<small>Событие в Календаре iPhone</small></span>${ico('next', 'nx')}</button><button class="row" data-act="export">${ico('save')}<span>Сохранить копию<small>${S.set.exp ? 'Последняя: ' + new Date(S.set.exp).toLocaleDateString('ru') : 'Копии ещё нет'}</small></span>${ico('next', 'nx')}</button><button class="row" data-act="import">${ico('up')}<span>Загрузить копию</span>${ico('next', 'nx')}</button></section>
-  <p class="mut xs" style="text-align:center">Версия 25.12-1751. ${Store.memory ? 'Это предпросмотр: прогресс не сохраняется.' : 'Данные хранятся только на этом телефоне.'}</p>`;
+  <p class="mut xs" style="text-align:center">Версия 25.12-1852. ${Store.memory ? 'Это предпросмотр: прогресс не сохраняется.' : 'Данные хранятся только на этом телефоне.'}</p>`;
 }
 const TERMS = CARDS.filter(c => c.term).sort((a, b) => a.term.localeCompare(b.term, 'ru'));
 function dictList() { const q = dictQ.trim().toLowerCase(); const l = TERMS.filter(c => !q || (c.term + ' ' + c.a + ' ' + (c.say || '') + ' ' + c.q).toLowerCase().includes(q)); return l.length ? l.map(c => `<button class="row" data-act="term" data-v="${c.id}"><span><b>${c.term}</b><small>${c.a}</small></span>${ico('next', 'nx')}</button>`).join('') : '<p class="mut" style="padding:20px 0">Такого слова пока нет. Попробуйте короче.</p>'; }
-const vDict = () => `<div class="top"><h1>Словарь</h1></div><button class="card" data-act="sounds" style="display:flex;align-items:center;gap:14px;width:100%"><span class="pi2">${ico('sound')}</span><span style="flex:1"><b style="font-size:18px">Фонотека неисправностей</b><span class="mut sm" style="display:block">Стук, гул, свист: услышать и увидеть</span></span>${ico('next')}</button><label class="srch">${ico('search')}<input type="search" id="dq" placeholder="Например, шаровая" value="${esc(dictQ)}" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Поиск по словарю"></label><section class="card list" id="dl" style="padding-block:6px">${dictList()}</section>`;
+const vDict = () => `<div class="top"><h1>Словарь</h1></div><button class="card" data-act="sounds" style="display:flex;align-items:center;gap:14px;width:100%"><span class="pi2">${ico('sound')}</span><span style="flex:1"><b style="font-size:18px">Фонотека неисправностей</b><span class="mut sm" style="display:block">Стук, гул, свист: услышать и увидеть</span></span>${ico('next')}</button>${jobCard()}<label class="srch">${ico('search')}<input type="search" id="dq" placeholder="Например, шаровая" value="${esc(dictQ)}" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Поиск по словарю"></label><section class="card list" id="dl" style="padding-block:6px">${dictList()}</section>`;
 const VIEWS = { home: vHome, route: vRoute, garage: vGarage, dict: vDict };
 function render(keep) { const sc = $('.scr'), y = keep && sc ? sc.scrollTop : 0; $('#app').innerHTML = `<main class="scr"><div class="in">${VIEWS[tab]()}</div></main><nav class="tabs" aria-label="Разделы">${[['home', 'key', 'Смена'], ['route', 'road', 'Маршрут'], ['garage', 'garage', 'Гараж'], ['dict', 'book', 'Словарь']].map(([k, i, n]) => `<button data-act="tab" data-v="${k}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}><i>${ico(i)}</i>${n}</button>`).join('')}</nav>`; $('.scr').scrollTop = y; if (tab === 'route' && !keep) { const n = $('.stop.now'); if (n) n.scrollIntoView({ block: 'center' }); } }
 function sheet(html) { const o = $('#over'); o.classList.add('on'); o.insertAdjacentHTML('beforeend', `<div class="sheet" data-act="unsheet"><div role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`); }
@@ -7028,7 +7084,7 @@ function exFor(id) { const all = LESSONS.filter(l => S.lessons[l.id]).flatMap(l 
 function startReview(then, ahead) { const d = ahead || due(); if (!d.length) return then && then(); P = { kind: 'rev', q: d.map(c => { const k = S.cards[c.id]; const e = k.reps > 1 && k.reps % 3 === 2 ? exFor(c.id) : null; return e ? { ...e, rev: c.id } : { t: 'f', card: c.id }; }), i: 0, n: d.length, good: 0, title: 'Разминка', then }; show(); }
 function startLesson(id, then) { const l = LESSONS.find(x => x.id === id); const q = l.ex.slice(); const cov = new Set(q.map(e => e.card).filter(Boolean)); l.cards.filter(c => !cov.has(c)).forEach(c => q.push({ t: 'f', card: c })); P = { kind: 'les', idk: 0, l, q, i: 0, n: q.length, good: 0, first: {}, title: l.title, then }; show(); }
 function startTask(c, then) { const k = kindOf(c); return k === 'diag' ? startDiag(c.id, then) : k === 'intake' ? startIntake(c.id, then) : startCase(c.id, then); }
-function startCase(id, then) { const c = CASES.find(x => x.id === id); P = { kind: 'case', c, i: 0, picks: [], m: [50, 50, 60], title: c.title, then }; showCase(); }
+function startCase(id, then) { const c = CASES.find(x => x.id === id) || JOB.find(x => x.id === id); P = { kind: 'case', c, i: 0, picks: [], m: [50, 50, 60], title: c.title, then }; showCase(); }
 function shift() { const { t, d, l, c } = plan(); const cas = () => (t.cas ? done() : startTask(c, done)); const les = () => (l && !(S.days[dayKey()] || {}).les ? startLesson(l.id, cas) : cas()); const done = () => finale();
   if (t.done) { if (d.length) return startReview(() => close()); if (l) return startLesson(l.id, () => close()); return startTask(c, () => close()); }
   d.length ? startReview(les) : les(); }
@@ -7106,14 +7162,14 @@ function finale() { P = P || {}; const r = closing(); const pw = power(); snd('f
 
 /* ================= КЛИЕНТ ================= */
 function mood() { const t = P.m[0]; return t < 35 ? 0 : t < 58 ? 1 : t < 80 ? 2 : 3; }
-const meters = () => `<div class="meters">${['Доверие', 'Ясность', 'По закону'].map((n, i) => `<span>${n}<i><u class="${P.m[i] < 40 ? 'lo' : ''}" style="width:${P.m[i]}%"></u></i></span>`).join('')}</div>`;
-function showCase() { const c = P.c, st = c.steps[P.i]; if (!P.i) P.m = [c.mood === 'angry' ? 25 : c.mood === 'calm' ? 60 : 45, 50, 60]; P.ord = shuffle([0, 1, 2]);
-  frame(`<div class="who"><div class="av">${face(c.id, mood())}</div><div><h2>${c.name}</h2><p class="mut sm">${c.car}</p></div>${c.auto ? `<div class="mini">${carArt({ car: c.auto, cls: 'solid' })}</div>` : ''}</div>${meters()}<div class="bub">${st.say}</div><div class="sp"></div><div class="opts" id="rp">${P.ord.map(i => `<button class="opt" data-act="reply" data-v="${i}"><span>${st.r[i][0]}</span></button>`).join('')}</div><div id="fb"></div>`, IDKB('reply'), 100 * P.i / c.steps.length); }
+const meters = () => `<div class="meters">${['Доверие', 'Ясность', P.c.m3 || 'По закону'].map((n, i) => `<span>${n}<i><u class="${P.m[i] < 40 ? 'lo' : ''}" style="width:${P.m[i]}%"></u></i></span>`).join('')}</div>`;
+function showCase() { hush(); const c = P.c, st = c.steps[P.i]; if (!P.i) P.m = [c.mood === 'angry' ? 25 : c.mood === 'calm' ? 60 : 45, 50, 60]; P.ord = shuffle([0, 1, 2]);
+  frame(`<div class="who"><div class="av">${face(c.look || c.id, mood())}</div><div><h2>${c.name}</h2><p class="mut sm">${c.car}</p></div>${c.auto ? `<div class="mini">${carArt({ car: c.auto, cls: 'solid' })}</div>` : ''}</div>${meters()}${c.note ? `<div class="say">${c.note}</div>` : ''}${voiceBtn(c.id + '_' + (P.i + 1), 'Послушать')}<div class="bub">${st.say}</div><div class="sp"></div><div class="opts" id="rp">${P.ord.map(i => `<button class="opt" data-act="reply" data-v="${i}"><span>${st.r[i][0]}</span></button>`).join('')}</div><div id="fb"></div>`, IDKB('reply'), 100 * P.i / c.steps.length); }
 function reply(v) { const st = P.c.steps[P.i], r = st.r[v]; if (P.picks[P.i] !== undefined) return; P.picks[P.i] = v;
   if (v < 0) { snd('tap'); hap(); $('#rp').outerHTML = `<div class="bub me">${st.r[0][0]}</div>`; $('#fb').innerHTML = `<div class="fb n" role="status"><h3>${ico('bulb')}Сильный ответ</h3><p>${st.r[0][2]}</p></div>`; $('.pf').innerHTML = '<button class="btn" data-act="cnext">Дальше</button>'; $('#fb').scrollIntoView({ block: 'end', behavior: 'smooth' }); return; }
   P.m = P.m.map((x, i) => Math.max(4, Math.min(100, x + r[1][i] * [13, 12, 15][i]))); const ok = v === 0; snd(ok ? 'ok' : 'bad'); hap(ok ? 1 : 2);
-  $('#rp').outerHTML = `<div class="bub me">${r[0]}</div>`; $('.meters').outerHTML = meters(); $('.av').innerHTML = face(P.c.id, mood()); $('#fb').innerHTML = `<div class="fb ${ok ? 'g' : 'b'}" role="status"><h3>${ico(ok ? 'check' : 'x')}${ok ? 'Хороший ход' : 'Можно лучше'}</h3><p>${r[2]}</p>${ok ? '' : `<p><b>Лучше так:</b> ${st.r[0][0]}</p>`}</div>`; $('.pf').innerHTML = '<button class="btn" data-act="cnext">Дальше</button>'; $('#fb').scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-function endCase() { const c = P.c, s = caseScore(c, P.picks), o = S.cases[c.id] || { best: 0 }; S.cases[c.id] = { best: Math.max(o.best, s.pct), clean: o.clean || s.clean, at: Date.now() }; today(S).cas++; const r = closing(); P.then2 = P.then; snd('fin'); hap(2);
+  $('#rp').outerHTML = `<div class="bub me">${r[0]}</div>`; $('.meters').outerHTML = meters(); $('.av').innerHTML = face(P.c.look || P.c.id, mood()); $('#fb').innerHTML = `<div class="fb ${ok ? 'g' : 'b'}" role="status"><h3>${ico(ok ? 'check' : 'x')}${ok ? 'Хороший ход' : 'Можно лучше'}</h3><p>${r[2]}</p>${ok ? '' : `<p><b>Лучше так:</b> ${st.r[0][0]}</p>`}</div>`; $('.pf').innerHTML = '<button class="btn" data-act="cnext">Дальше</button>'; $('#fb').scrollIntoView({ block: 'end', behavior: 'smooth' }); }
+function endCase() { hush(); if (JOB.includes(P.c)) return endJob(); const c = P.c, s = caseScore(c, P.picks), o = S.cases[c.id] || { best: 0 }; S.cases[c.id] = { best: Math.max(o.best, s.pct), clean: o.clean || s.clean, at: Date.now() }; today(S).cas++; const r = closing(); P.then2 = P.then; snd('fin'); hap(2);
   frame(`<div class="fin"><div style="width:120px">${face(c.id, s.pct >= 80 ? 3 : s.pct >= 50 ? 1 : 0)}</div><div class="big num" style="font-size:64px">${s.pct} %</div><h2>${s.pct >= 80 ? c.name + ' вернётся к вам' : s.pct >= 50 ? 'Неплохо, но осадок остался' : 'Клиент ушёл к соседям'}</h2><p class="mut">${s.clean ? 'По закону — без ошибок.' : 'Были ошибки по закону. Этот разговор стоит повторить.'}</p>${srcLine(c.s)}${achHtml(r.a)}</div>`, '<button class="btn" data-act="then">Дальше</button>', 100); }
 /* ================= УРОВЕНЬ, ТЕСТ, МАШИНА ================= */
 const page = (body, foot, back) => { const o = $('#over'); o.classList.add('on'); o.innerHTML = `<div class="pl" style="grid-template-rows:auto 1fr auto"><header class="ph">${back ? `<button data-act="leave" aria-label="Закрыть">${ico('x')}</button>` : '<span></span>'}</header><div class="pb"><div>${body}</div></div><footer class="pf">${foot}</footer></div>`; };
@@ -7299,4 +7355,35 @@ function intakeEnd() { const c = P.c, pct = intakeScore(c, P.asked, P.rec, P.urg
   <section class="wo"><div class="rk"><h3>Заказ-наряд</h3>${pct < 100 ? '<span class="mut sm">как надо было</span>' : ''}</div><p><b>${c.name}, ${c.car}</b></p><p><small>Со слов клиента</small>${c.rec[0][0]}</p><div><small>Выяснил</small><ul>${got.map(a => `<li>${ico('check')}${a[3]}</li>`).join('')}${miss.map(a => `<li class="no">${ico('x')}не спросил: ${a[0].replace(/[?]$/, '').toLowerCase()}</li>`).join('')}</ul></div><p><small>Можно ли ехать</small>${URG[c.urg][1]}</p><p><small>Дальше</small>${c.next}</p></section>
   ${waste.length ? `<p class="mut sm">Лишний ход: ${waste.map(i => `«${c.ask[i][0]}»`).join(', ')}. Догадки и посторонние вопросы ничего не дают мастеру.</p>` : ''}${srcLine(c.s)}${achHtml(r.a)}`, '<button class="btn" data-act="then">Дальше</button>', 100); }
 Object.assign(ACT, { intake: v => startIntake(v, close), iask: v => intakeAsk(+v), irec: () => intakeRec(), ipick: v => intakePick(+v), iurg: () => intakeUrg(), iend: () => intakeEnd() });
+
+/* ================= СОБЕСЕДОВАНИЕ: памятка и репетиция, вне маршрута ================= */
+const jobCard = () => (role() === 'adv' ? `<button class="card" data-act="job" style="display:flex;align-items:center;gap:14px;width:100%"><span class="pi2">${ico('talk')}</span><span style="flex:1"><b style="font-size:18px">Собеседование</b><span class="mut sm" style="display:block">Как отбирают приёмщика и что спросить самому</span></span>${ico('next')}</button>` : '');
+const jobMore = (t, d, body, open) => `<details class="more"${open ? ' open' : ''}><summary><span><b>${t}</b><small>${d}</small></span>${ico('next', 'nx')}</summary><div class="card jl">${body}</div></details>`;
+const jobLi = a => a.map(([h, t, s]) => `<div><b>${h}</b><p>${t}</p>${s ? srcLine(s) : ''}</div>`).join('');
+function showJob() { P = null; hush(); const J = S.job || {};
+  page(`<h1>Собеседование</h1><p class="mut">Это в стороне от маршрута: на уровень и разряд не влияет.</p>
+  <section class="card" style="display:grid;gap:10px"><h2>Репетиция</h2><p class="mut sm">Руководителя можно послушать. Отвечай сначала вслух, потом выбирай.</p>${JOB.map(c => `<button class="opt" data-act="jobgo" data-v="${c.id}"><span style="flex:1"><b>${c.title}</b><small class="mut" style="display:block">${J[c.id] ? `Лучший результат ${J[c.id].best} %` : c.d}</small></span>${ico('next', 'nx')}</button>`).join('')}</section>
+  ${jobMore('Как тебя будут отбирать', 'Звонок, вопросы, сценка', jobLi([
+    ['Короткий звонок', 'Спросят про опыт и где живёшь. Держи под рукой два своих вопроса.'],
+    ['Встреча и сценка', 'Дадут карту осмотра, сыграют клиента и начнут спорить. Смотрят, спокоен ли ты и понятно ли объясняешь.'],
+    ['Вопросы «про других»', '«Почему люди опаздывают?» — это вопрос о тебе. Отвечай, как поступаешь сам.'],
+    ['Мало опыта', 'Почти в каждой вакансии его просят. Не выдумывай: предложи показать себя в деле.'],
+    ['Не тяни', 'Ответили на отклик — договаривайся на ближайшие дни. Отказали — через год можно попробовать снова.']]))}
+  ${jobMore('Что спросить самому', 'Пять вопросов до согласия', jobLi([
+    ['Из чего складывается зарплата?', 'Попроси посчитать обычный месяц. Верхняя цифра в вакансии бывает не у всех.'],
+    ['За что снижают премию?', 'И как на неё влияют оценки клиентов.'],
+    ['Сколько машин в день на приёмщика?', 'Поймёшь, хватит ли времени поговорить с каждым.'],
+    ['Кто меня учит в первые дни?', 'Нет наставника и плана — первые дни придётся разбираться самому.'],
+    ['Какая у вас программа учёта?', 'Она и склад обычно даются новичку труднее всего.']]))}
+  ${jobMore('Что проверить до подписи', 'По Трудовому кодексу', jobLi([
+    ['Договор', 'Приступил к работе — договор оформляют не позже трёх рабочих дней. Слово «стажировка» этого не отменяет.', 'tk67'],
+    ['Испытательный срок', 'До трёх месяцев, и он должен быть записан в договоре.', 'tk70'],
+    ['Взыскания', 'Замечание, выговор или увольнение. Штрафа в этом списке нет.', 'tk192'],
+    ['Премия', 'Из-за взыскания её могут снизить, но месячная зарплата от этого падает не больше чем на 20 %.', 'tk135'],
+    ['Ущерб', 'Обычно отвечаешь в пределах среднего месячного заработка. Договор о полной ответственности меняет это: до подписи узнай, что именно тебе вверяют.', 'tk241'],
+    ['Два графика', 'Один на бумаге, другой на деле — повод насторожиться.']]))}
+  <p class="mut xs">Советы об отборе — опыт одной сети автосервисов, у других бывает иначе. Закон сверен 25.12.2026.</p>`, `<button class="btn" data-act="jobgo" data-v="${(JOB.find(c => !J[c.id]) || JOB[0]).id}">${ico('talk')}Начать репетицию</button>`, true); }
+function endJob() { const c = P.c, { pct } = caseScore(c, P.picks); S.job = S.job || {}; S.job[c.id] = { best: Math.max((S.job[c.id] || { best: 0 }).best, pct), at: Date.now() }; persist(); P.then2 = showJob; snd('fin'); hap(2); const w = c.steps.map((s, i) => [s, P.picks[i]]).filter(x => x[1] !== 0);
+  frame(`<div class="fin" style="flex:none;padding-top:6px"><div class="big num" style="font-size:64px">${pct} %</div><h2>${pct >= 80 ? 'Такого приёмщика хочется взять' : pct >= 50 ? 'Неплохо, есть что отточить' : 'Прорепетируй ещё раз'}</h2><p class="mut">На встрече говори своими словами, а не этими.</p></div>${w.length ? `<h3>Сильнее было бы так</h3>${w.map(([s]) => `<div class="say"><b>${s.say}</b>${s.r[0][0]}</div>`).join('')}` : ''}`, '<button class="btn" data-act="then">К памятке</button>', 100); }
+Object.assign(ACT, { job: showJob, jobgo: v => startCase(v, showJob) });
 </script></body></html>
