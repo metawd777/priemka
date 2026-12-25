@@ -6549,7 +6549,7 @@ function vGarage() {
   <section class="card" style="display:grid;gap:16px"><h2>Достижения</h2><div class="ach">${ACH.map(a => { const [x, y] = a.p(S); return `<button class="${S.ach[a.id] ? 'got' : ''}" data-act="ach" data-v="${a.id}"><i>${ico(a.ico)}</i>${a.n}<small>${S.ach[a.id] ? 'есть' : Math.min(x, y) + '/' + y}</small></button>`; }).join('')}</div></section>
   <section class="card list" style="padding-block:6px"><div class="row"><span>Тема</span><div class="seg" style="width:216px">${[['auto', 'Авто'], ['light', 'День'], ['dark', 'Ночь']].map(([k, n]) => `<button class="${S.set.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${n}</button>`).join('')}</div></div>
   <button class="row" data-act="level">${ico('flag')}<span>Уровень<small>Выбрать или пройти тест</small></span><b>${LV[myLv()].n}</b></button><button class="row" data-act="sound">${ico('sound')}<span>Звук</span><b>${S.set.sound ? 'включён' : 'выключен'}</b></button><button class="row" data-act="remind">${ico('bell')}<span>Напоминание каждый день<small>Событие в Календаре iPhone</small></span>${ico('next', 'nx')}</button><button class="row" data-act="export">${ico('save')}<span>Сохранить копию<small>${S.set.exp ? 'Последняя: ' + new Date(S.set.exp).toLocaleDateString('ru') : 'Копии ещё нет'}</small></span>${ico('next', 'nx')}</button><button class="row" data-act="import">${ico('up')}<span>Загрузить копию</span>${ico('next', 'nx')}</button></section>
-  <p class="mut xs" style="text-align:center">Версия 25.12-1505. ${Store.memory ? 'Это предпросмотр: прогресс не сохраняется.' : 'Данные хранятся только на этом телефоне.'}</p>`;
+  <p class="mut xs" style="text-align:center">Версия 25.12-1508. ${Store.memory ? 'Это предпросмотр: прогресс не сохраняется.' : 'Данные хранятся только на этом телефоне.'}</p>`;
 }
 const TERMS = CARDS.filter(c => c.term).sort((a, b) => a.term.localeCompare(b.term, 'ru'));
 function dictList() { const q = dictQ.trim().toLowerCase(); const l = TERMS.filter(c => !q || (c.term + ' ' + c.a + ' ' + (c.say || '') + ' ' + c.q).toLowerCase().includes(q)); return l.length ? l.map(c => `<button class="row" data-act="term" data-v="${c.id}"><span><b>${c.term}</b><small>${c.a}</small></span>${ico('next', 'nx')}</button>`).join('') : '<p class="mut" style="padding:20px 0">Такого слова пока нет. Попробуйте короче.</p>'; }
@@ -6690,11 +6690,11 @@ function wake() { if (document.hidden || !S || P) return; const k = dayKey(); if
 /* ================= ЗВУКИ НЕИСПРАВНОСТЕЙ: синтез, это имитация ================= */
 let playing = null;
 /* После звонка iOS оставляет звук в состоянии interrupted; playback — чтобы звук шёл и в беззвучном режиме */
-function wake() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* не поддерживается */ } }
+function audioOn() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* не поддерживается */ } }
 function hush() { try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { /* не поддерживается */ } if (playing) { try { playing.g.gain.cancelScheduledValues(0); playing.g.gain.setTargetAtTime(0, AC.currentTime, .04); const p = playing; setTimeout(() => p.n.forEach(x => { try { x.stop(); } catch { /* уже молчит */ } }), 250); } catch { /* звук не обязателен */ } clearTimeout(playing.t); playing = null; $$('.ply').forEach(b => b.classList.remove('on')); } }
 function fault(kind, btn) {
   if (playing) { const same = playing.k === kind; hush(); if (same) return; }
-  try { wake(); } catch { return toast('Звук на этом устройстве не заработал', 'off'); }
+  try { audioOn(); } catch { return toast('Звук на этом устройстве не заработал', 'off'); }
   const T = AC.currentTime + .05, D = 4, G = AC.createGain(), n = []; G.gain.value = .5; const An = AC.createAnalyser(); An.fftSize = 1024; An.smoothingTimeConstant = .25; G.connect(An).connect(AC.destination);
   const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q, out) => { const s = AC.createBufferSource(), b = AC.createBiquadFilter(); s.buffer = buf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(out); s.start(T); s.stop(T + D); n.push(s); return b; };
@@ -6715,7 +6715,7 @@ function fault(kind, btn) {
 const TAPE = {};
 /* Настоящая запись: тот же график, источник — файл */
 function record(k, btn) { if (playing) { const same = playing.k === 'r' + k; hush(); if (same) return; } const r = REC[k]; if (!r) return;
-  try { wake(); } catch { return toast('Звук на этом устройстве не заработал', 'off'); }
+  try { audioOn(); } catch { return toast('Звук на этом устройстве не заработал', 'off'); }
   const G = AC.createGain(), An = AC.createAnalyser(), me = playing = { k: 'r' + k, g: G, n: [], t: 0 }; An.fftSize = 1024; An.smoothingTimeConstant = .25; G.connect(An).connect(AC.destination); btn.classList.add('on');
   /* Не <audio>: Safari просит файл кусками, а из офлайн-запаса он приходит целиком и может не заиграть */
   (TAPE[k] ? Promise.resolve(TAPE[k]) : fetch('snd/' + k + '.mp3').then(q => { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(x => AC.decodeAudioData(x)).then(x => TAPE[k] = x)).then(x => { if (playing !== me) return; const s = AC.createBufferSource(); s.buffer = x; s.connect(G); s.onended = () => playing === me && hush(); s.start(); me.n.push(s); draw(An, btn); }).catch(() => { if (playing === me) hush(); toast('Запись ещё не загрузилась. Нужен интернет', 'off'); }); }
