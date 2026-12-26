@@ -37,6 +37,18 @@
 - `link` — Стабилизатор и его стойка: Stahlkocher, CC BY-SA 3.0, [страница](https://commons.wikimedia.org/wiki/File:Stabilisator_(Porsche).jpg)
 - `battery` — Аккумулятор 12 В: RG72, CC BY-SA 4.0, [страница](https://commons.wikimedia.org/wiki/File:Akumulilo_01.jpg)
 
+## Рисунки машин
+Контуры обведены по фотографиям; сами фотографии не используются.
+
+- Lada Granta: Throwawayacc222, CC0, [страница](https://commons.wikimedia.org/wiki/File:2024_Lada_Granta_CLUB_blue_side.jpg)
+- Lada Iskra: Throwawayacc222, CC0, [страница](https://commons.wikimedia.org/wiki/File:2025_Lada_Iskra_brown_side_view.jpg)
+- Lada Vesta SW Cross: Throwawayacc222, CC0, [страница](https://commons.wikimedia.org/wiki/File:Lada_Vesta_SW_Cross_NG_white_side.jpg)
+- Haval Jolion: RG72, CC BY 4.0, [страница](https://commons.wikimedia.org/wiki/File:A%C5%ADto_de_Yandex_Drive_en_Tjumeno.jpg)
+- Tenet T7: Throwawayacc222, CC0, [страница](https://commons.wikimedia.org/wiki/File:2025_Tenet_T7_grey_side.jpg)
+- Lada Niva Travel: Throwawayacc222, CC0, [страница](https://commons.wikimedia.org/wiki/File:2021_Lada_Niva_Travel_21230_silver_side.jpg)
+- УАЗ Патриот: Throwawayacc222, CC0, [страница](https://commons.wikimedia.org/wiki/File:2020_UAZ_Patriot_dark_blue_side.jpg)
+- Mercedes E-класса: Matti Blume, CC BY-SA 4.0, [страница](https://commons.wikimedia.org/wiki/File:IAA_Open_Space_2023,_Munich_(P1120178).jpg)
+
 ## Записи звуков
 Вырезан фрагмент, выровнена громкость.
 
