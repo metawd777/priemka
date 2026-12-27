@@ -36,6 +36,7 @@
 - `ballfail` — Колесо подломилось: отказала шаровая: Elfix, CC0, [страница](https://commons.wikimedia.org/wiki/File:Car,_Front_tire,_Failed_Ball_Joint.jpg)
 - `link` — Стабилизатор и его стойка: Stahlkocher, CC BY-SA 3.0, [страница](https://commons.wikimedia.org/wiki/File:Stabilisator_(Porsche).jpg)
 - `battery` — Аккумулятор 12 В: RG72, CC BY-SA 4.0, [страница](https://commons.wikimedia.org/wiki/File:Akumulilo_01.jpg)
+- `turbo` — Турбина на моторе: Neodarkshadow, CC BY-SA 3.0, [страница](https://commons.wikimedia.org/wiki/File:CT26_charger.JPG)
 
 ## Фотографии машин
 Файлы `img/car-*.webp`: фон вырезан, часть снимков отражена, размер уменьшен. Изменённые файлы — на тех же условиях, что и исходные.
