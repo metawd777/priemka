@@ -1,5 +1,5 @@
 /* Офлайн-оболочка. Трогает только свои кэши priemka-*: на домене живут и другие приложения */
-const CACHE = 'priemka-28.12-0155', SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'priemka-29.12-1543', SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const fill = async () => { const c = await caches.open(CACHE); await Promise.all(SHELL.map(async u => { if (!(await c.match(u))) { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await c.put(u, r); } })); };
 /* skipWaiting после закачки: вызванный в начале, иногда терялся, и новая сборка оставалась ждать */
 self.addEventListener('install', e => e.waitUntil(fill().then(() => self.skipWaiting())));
